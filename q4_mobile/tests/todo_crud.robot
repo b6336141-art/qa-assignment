@@ -46,6 +46,8 @@ TC08 Edit existing todo
     Add Todo    Old title
     Click Element    ${ITEM_TITLE}
     Wait Until Element Is Visible    ${INPUT_TITLE}    ${TIMEOUT}
+    # Input Text ต่อท้ายข้อความเดิม จึงต้องลบก่อน
+    Clear Text    ${INPUT_TITLE}
     Input Text    ${INPUT_TITLE}    New title
     Save Todo
     Wait Until Todo Is Listed    New title
