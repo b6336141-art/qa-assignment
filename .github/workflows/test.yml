@@ -50,6 +50,11 @@ jobs:
           pip install -r requirements.txt
           npm install -g appium
           appium driver install uiautomator2
+      # เครื่องมือ Android SDK และ emulator ต้องใช้ Java 17 (Java 8 ใช้เฉพาะตอน build แอป)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
