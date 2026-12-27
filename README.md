@@ -14,8 +14,9 @@
     robot --outputdir results q4_mobile/tests   # ข้อ 4
 
 ## ข้อ 4: เตรียมก่อนรัน
-1. Build APK จาก https://github.com/avjinder/Minimal-Todo (`./gradlew assembleDebug`)
-   โปรเจกต์ค่อนข้างเก่า (compileSdk 23) อาจต้องใช้ JDK/Android Studio รุ่นที่เข้ากัน หรือปรับ Gradle
+1. Build APK จาก https://github.com/avjinder/Minimal-Todo ด้วย JDK 8 (`./gradlew assembleDebug`)
+   โปรเจกต์เก่า ต้องปิดปลั๊กอิน google-services และใช้ซอร์สของ TextDrawable แทน dependency เดิม
+   ดูคำสั่งจริงได้ในขั้น "Build APK" ของ `.github/workflows/test.yml`
 2. วางไฟล์เป็น `q4_mobile/apps/app-debug.apk` (ไม่ถูก commit; บน Jenkins ให้ส่งด้วย `--variable APP:/path/app.apk` หรือวางไว้บน agent)
    บน Jenkins ตั้ง environment variable `APK_PATH` เป็นตำแหน่งไฟล์ APK บน agent
 3. เปิด emulator และ Appium: `appium driver install uiautomator2 && appium`
