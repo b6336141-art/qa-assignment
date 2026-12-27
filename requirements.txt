@@ -1,0 +1,5 @@
+pytest
+requests
+playwright
+robotframework
+robotframework-appiumlibrary>=3,<4

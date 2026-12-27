@@ -1,0 +1,66 @@
+name: Test Automation
+on: [push, workflow_dispatch]
+
+jobs:
+  web-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: pytest -v q1_q6 q2_web q3_api
+        env:
+          REQRES_API_KEY: ${{ secrets.REQRES_API_KEY }}
+
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: avjinder/Minimal-Todo
+          ref: 83bf4c6f56b808149481b0c4b5a88e8a2215e16b
+          path: app-src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Build APK
+        working-directory: app-src
+        run: |
+          # google-services.json ใน repo ใช้ package ไม่ตรงกับแอป จึงปิด plugin ตอน build เพื่อเทสต์
+          sed -i "/apply plugin: 'com.google.gms.google-services'/d" app/build.gradle
+          bash gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../q4_mobile/apps/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          pip install -r requirements.txt
+          npm install -g appium
+          appium driver install uiautomator2
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash q4_mobile/ci.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robot-results
+          path: |
+            results/
+            appium.log
