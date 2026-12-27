@@ -74,7 +74,7 @@ Swipe Todo Away
     ${end_x}=    Evaluate    int(${width} * 0.95)
     # ขยับลงจากขอบบนของข้อความเล็กน้อย ให้จุดเริ่มอยู่ในรายการแน่นอน
     ${y}=    Evaluate    int(${pos}[y]) + 10
-    Swipe    ${pos}[x]    ${y}    ${end_x}    ${y}
+    Swipe    start_x=${pos}[x]    start_y=${y}    end_x=${end_x}    end_y=${y}    duration=500ms
 
 Open Menu Item
     [Arguments]    ${name}
