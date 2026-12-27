@@ -31,8 +31,13 @@ jobs:
       - name: Build APK
         working-directory: app-src
         run: |
-          # google-services.json ใน repo ใช้ package ไม่ตรงกับแอป จึงปิด plugin ตอน build เพื่อเทสต์
+          # ปิดปลั๊กอิน google-services ที่ไม่จำเป็นต่อการเทสต์
           sed -i "/com.google.gms/d" build.gradle app/build.gradle
+          # textdrawable 1.0.1 โหลดจาก jcenter ไม่ได้แล้ว จึงใช้ซอร์สของไลบรารีแทน
+          git clone -q https://github.com/amulyakhare/TextDrawable /tmp/textdrawable
+          git -C /tmp/textdrawable checkout -q 558677ea316e60346948b381e5e274f49b00d370
+          cp -r /tmp/textdrawable/library/src/main/java/com/amulyakhare app/src/main/java/com/
+          sed -i "/textdrawable/d" app/build.gradle
           bash gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../q4_mobile/apps/
       - uses: actions/setup-python@v5
